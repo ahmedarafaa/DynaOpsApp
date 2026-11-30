@@ -198,7 +198,8 @@ New or changed handlers in `lib/bridge/handlers/`:
 | `tracking.stop` | **Refused with `UNSUPPORTED` while a session exists** (D8). |
 | `tracking.status` | Full `TrackingStatusModel` JSON. |
 | `tracking.latest` | `{maxAgeSeconds = 30, highAccuracy = true}` → `{latitude, longitude, accuracy, speed, heading, timestamp, source: cache\|fresh}`. Errors: `PERMISSION_REQUIRED`, `LOCATION_DISABLED`, `LOCATION_UNAVAILABLE`. |
-| `tracking.refreshPolicy` | Re-reads `RepDashboard` and returns `{enabled, mode, shiftWindow}`. |
+| `tracking.refreshPolicy` | Re-reads `RepDashboard` and returns `{enabled, mode, shiftWindow, dayOpened}`. |
+| `tracking.setDayOpened` | `{opened: boolean}` — sent right after Start Day (`true`) / End Day (`false`) succeeds. Updates the stored policy without an API call and returns it; in Route mode collection starts / stops at once (reason `dayNotOpened` while closed). The hourly `RepDashboard` read (`day.dayOpened`) remains the source of truth. |
 | `sync.status` / `sync.now` / `sync.retryFailed` | `{running, pending, failed, lastSuccessAt, lastError}` / `{started}` / `{requeued}`. |
 | `app.openNativeScreen` | `{screen: permissions\|diagnostics}` opens the native screen. |
 | `auth.setSession` / `auth.signOut` | Now go through `TrackingCoordinator`; `signOut` returns the real `flushed` count. |

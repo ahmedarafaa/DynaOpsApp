@@ -33,6 +33,9 @@ abstract final class TrackingReason {
   static const disabledByAdmin = 'disabledByAdmin';
   static const outsideShift = 'outsideShift';
 
+  /// Route mode, and the rep has not started the day (or has ended it).
+  static const dayNotOpened = 'dayNotOpened';
+
   /// Still collecting; uploads paused until the rep signs in again (D6).
   static const sessionExpired = 'sessionExpired';
 }

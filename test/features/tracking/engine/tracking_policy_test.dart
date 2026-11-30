@@ -34,6 +34,31 @@ void main() {
     expect(decide(const TrackingPolicyModel(enabled: true, mode: 'Continuous'), local(11, 23)).collect, true);
   });
 
+  test('Route collects only while the day is open; unknown day state collects', () {
+    const open = TrackingPolicyModel(enabled: true, mode: 'Route', dayOpened: true);
+    const closed = TrackingPolicyModel(enabled: true, mode: 'Route', dayOpened: false);
+    expect(decide(open, local(5, 10)).collect, true);
+    final d = decide(closed, local(5, 10));
+    expect((d.collect, d.reason), (false, 'dayNotOpened'));
+    expect(decide(const TrackingPolicyModel(enabled: true, mode: 'Route'), local(5, 10)).collect, true);
+  });
+
+  test('a closed day stops only Route mode', () {
+    expect(decide(const TrackingPolicyModel(enabled: true, mode: 'Continuous', dayOpened: false), local(5, 10)).collect, true);
+    expect(decide(const TrackingPolicyModel(enabled: true, mode: 'Shift', dayOpened: false), local(5, 10)).collect, true);
+  });
+
+  test('day.dayOpened parses from RepDashboard and survives the snapshot', () {
+    final policy = TrackingPolicyModel.fromJson({
+      'trackingEnabled': true,
+      'trackingMode': 'Route',
+      'day': {'dayOpened': false},
+    });
+    expect(policy.dayOpened, false);
+    expect(TrackingPolicyModel.fromJson(policy.toJson()), policy);
+    expect(TrackingPolicyModel.fromJson({'trackingEnabled': true, 'trackingMode': 'Route'}).dayOpened, isNull);
+  });
+
   test('Shift with no calendar collects around the clock', () {
     expect(decide(const TrackingPolicyModel(enabled: true, mode: 'Shift'), local(11, 3)).collect, true);
   });

@@ -66,6 +66,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Outside your shift — tracking resumes when it starts';
 
   @override
+  String get trackingNotificationDayNotOpened =>
+      'Tracking starts when you start your day';
+
+  @override
   String get trackingNotificationPermission =>
       'Location permission needed — tap to open DynaOps';
 
@@ -393,6 +397,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reqLoadFailed => 'Couldn\'t read the request log';
+
+  @override
+  String get updateTitleOptional => 'Update available';
+
+  @override
+  String get updateTitleMandatory => 'Update required';
+
+  @override
+  String updateBodyOptional(String version) {
+    return 'Version $version of DynaOps is ready to download.';
+  }
+
+  @override
+  String updateBodyMandatory(String version) {
+    return 'You need version $version to keep using DynaOps.';
+  }
+
+  @override
+  String get updateWhatsNew => 'What\'s new';
+
+  @override
+  String get updateNow => 'Update';
+
+  @override
+  String get updateLater => 'Later';
+
+  @override
+  String get updatePause => 'Pause';
+
+  @override
+  String get updateResume => 'Resume';
+
+  @override
+  String get updateInstall => 'Install';
+
+  @override
+  String updateProgress(String received, String total) {
+    return '$received of $total MB';
+  }
+
+  @override
+  String updateProgressUnknown(String received) {
+    return '$received MB downloaded';
+  }
+
+  @override
+  String get updatePaused => 'Download paused';
+
+  @override
+  String get updateFailedNetwork =>
+      'The connection was lost. Check your internet, then retry; the download continues where it stopped.';
+
+  @override
+  String get updateFailedOther => 'The download failed. Try again.';
+
+  @override
+  String get updateReady =>
+      'The update is downloaded. Tap Install and confirm on the next screen.';
+
+  @override
+  String get updateInstallFailed => 'Couldn\'t open the installer. Try again.';
 
   @override
   String get permissionsRequiredNote =>

@@ -65,6 +65,12 @@ extension BridgePayload on Map<String, dynamic> {
     throw BridgeError.invalidArgument('"$key" must be a string.');
   }
 
+  bool requireBool(String key) {
+    final value = this[key];
+    if (value is bool) return value;
+    throw BridgeError.invalidArgument('"$key" must be a boolean.');
+  }
+
   bool optionalBool(String key, {bool fallback = false}) {
     final value = this[key];
     if (value == null) return fallback;

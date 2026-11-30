@@ -1,7 +1,8 @@
 /// `TrackingPolicy`: pure auto-start rule (D8, §8.1). No session → stopped
 /// (`signedOut`); admin flag off → stopped (`disabledByAdmin`); Shift mode
 /// with a window → collect only inside it (`outsideShift` otherwise,
-/// midnight-crossing windows included); everything else → collect.
+/// midnight-crossing windows included); Route mode with the day not open →
+/// stopped (`dayNotOpened`); everything else → collect.
 ///
 /// Why it exists: the rule decides battery use and compliance, so it is a
 /// small pure function with exhaustive tests.
@@ -32,6 +33,9 @@ abstract final class TrackingPolicy {
     final window = policy.shiftWindow;
     if (policy.mode == 'Shift' && window != null && !isInsideShift(window, now)) {
       return const TrackingDecision.stop(TrackingReason.outsideShift);
+    }
+    if (policy.mode == 'Route' && policy.dayOpened == false) {
+      return const TrackingDecision.stop(TrackingReason.dayNotOpened);
     }
     return const TrackingDecision.collect();
   }

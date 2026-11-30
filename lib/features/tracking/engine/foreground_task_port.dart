@@ -73,6 +73,7 @@ class ForegroundTaskPort implements TrackingPort {
       TrackingStatusModel(state: TrackingState.permissionRequired || TrackingState.permissionDenied) =>
         l10n.trackingNotificationPermission,
       TrackingStatusModel(reason: TrackingReason.outsideShift) => l10n.trackingNotificationOutsideShift,
+      TrackingStatusModel(reason: TrackingReason.dayNotOpened) => l10n.trackingNotificationDayNotOpened,
       TrackingStatusModel(state: TrackingState.stopped) => l10n.trackingNotificationPaused,
       _ => l10n.trackingNotificationRunning,
     };

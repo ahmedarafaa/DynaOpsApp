@@ -56,6 +56,24 @@ class TrackingPolicyRepository {
     return fetchedAt == null || _now().difference(fetchedAt) >= refreshEvery;
   }
 
+  /// The rep just started ([opened]) or ended the day in the web app: the
+  /// snapshot says so at once, without waiting for the next `RepDashboard`
+  /// read (which stays the source of truth and overwrites this). Does nothing
+  /// before the first answer. Never throws.
+  Future<TrackingPolicyModel> setDayOpened(bool opened) async {
+    if (await _meta.get(SyncMetaKeys.policy) == null) return TrackingPolicyModel.unknown;
+    final stored = await current();
+    final policy = TrackingPolicyModel(
+      enabled: stored.enabled,
+      mode: stored.mode,
+      shiftWindow: stored.shiftWindow,
+      dayOpened: opened,
+    );
+    await _meta.set(SyncMetaKeys.policy, jsonEncode(policy.toJson()));
+    _changes.add(policy);
+    return policy;
+  }
+
   /// Reads the policy from the API and stores it. Throws [Failure].
   Future<TrackingPolicyModel> refresh() async {
     final TrackingPolicyModel policy;
