@@ -200,6 +200,12 @@ abstract class AppLocalizations {
   /// **'Outside your shift — tracking resumes when it starts'**
   String get trackingNotificationOutsideShift;
 
+  /// Tracking notification text in Route mode while the rep's day is not open
+  ///
+  /// In en, this message translates to:
+  /// **'Tracking starts when you start your day'**
+  String get trackingNotificationDayNotOpened;
+
   /// Tracking notification text when location permission is missing
   ///
   /// In en, this message translates to:

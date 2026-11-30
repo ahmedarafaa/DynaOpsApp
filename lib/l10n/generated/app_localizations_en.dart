@@ -66,6 +66,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Outside your shift — tracking resumes when it starts';
 
   @override
+  String get trackingNotificationDayNotOpened =>
+      'Tracking starts when you start your day';
+
+  @override
   String get trackingNotificationPermission =>
       'Location permission needed — tap to open DynaOps';
 

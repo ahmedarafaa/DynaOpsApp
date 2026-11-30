@@ -192,6 +192,9 @@ class TrackingEngine {
       case TaskCommand.refreshPolicy:
         _policy = await _policies.refreshIfStale(force: true);
         await evaluate();
+      case TaskCommand.policyChanged:
+        _policy = await _policies.current();
+        await evaluate();
       case TaskCommand.permissionsChanged:
         await evaluate();
       case TaskCommand.publishStatus:

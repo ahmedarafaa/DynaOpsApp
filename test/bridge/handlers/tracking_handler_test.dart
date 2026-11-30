@@ -18,9 +18,11 @@ import 'package:dynaopsapp/features/auth/data/session_model.dart';
 import 'package:dynaopsapp/features/auth/data/session_repository.dart';
 import 'package:dynaopsapp/features/tracking/data/location_repository.dart';
 import 'package:dynaopsapp/features/tracking/data/position_model.dart';
+import 'package:dynaopsapp/features/tracking/data/tracking_policy_model.dart';
 import 'package:dynaopsapp/features/tracking/data/tracking_policy_repository.dart';
 import 'package:dynaopsapp/features/tracking/data/tracking_repository.dart';
 import 'package:dynaopsapp/features/tracking/data/tracking_status_model.dart';
+import 'package:dynaopsapp/features/tracking/engine/task_protocol.dart';
 import 'package:dynaopsapp/features/tracking/engine/tracking_coordinator.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -43,6 +45,7 @@ void main() {
   late _MockTracking tracking;
   late _MockCoordinator coordinator;
   late _MockLocations locations;
+  late _MockPolicies policies;
   late TrackingHandler handler;
 
   setUpAll(() => registerFallbackValue(Duration.zero));
@@ -52,7 +55,8 @@ void main() {
     tracking = _MockTracking();
     coordinator = _MockCoordinator();
     locations = _MockLocations();
-    handler = TrackingHandler(session, tracking, coordinator, locations, _MockPolicies());
+    policies = _MockPolicies();
+    handler = TrackingHandler(session, tracking, coordinator, locations, policies);
     when(() => session.current).thenReturn(SessionModel(token: 't', userId: 'u1', expireAt: DateTime.utc(2030)));
     when(() => tracking.current).thenReturn(const TrackingStatusModel(state: TrackingState.running));
   });
@@ -108,6 +112,24 @@ void main() {
       'payload': <String, dynamic>{},
     }));
     expect((jsonDecode(raw) as Map)['error']['code'], 'PERMISSION_REQUIRED');
+  });
+
+  test('setDayOpened stores the day state and tells the service', () async {
+    const closed = TrackingPolicyModel(enabled: true, mode: 'Route', dayOpened: false);
+    when(() => policies.setDayOpened(false)).thenAnswer((_) async => closed);
+    when(() => tracking.notify(TaskCommand.policyChanged)).thenAnswer((_) async {});
+
+    final data = await handler.handle(_request('tracking.setDayOpened', {'opened': false})) as Map;
+
+    expect(data['dayOpened'], false);
+    verify(() => tracking.notify(TaskCommand.policyChanged)).called(1);
+  });
+
+  test('setDayOpened needs a boolean', () {
+    expect(
+      () => handler.handle(_request('tracking.setDayOpened')),
+      throwsA(isA<BridgeError>().having((e) => e.code, 'code', BridgeErrorCode.invalidArgument)),
+    );
   });
 
   test('status returns the refreshed snapshot', () async {
