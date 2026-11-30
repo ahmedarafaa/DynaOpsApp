@@ -59,4 +59,24 @@ void main() {
     await announced;
     expect(await repository.trackingRequired(), true);
   });
+
+  test('setDayOpened changes only the day in the stored policy, with no API call', () async {
+    when(() => api.fetchRepDashboard())
+        .thenAnswer((_) async => {'trackingMode': 'Route', 'day': {'dayOpened': true}});
+    await repository.refresh();
+    clearInteractions(api);
+    clearInteractions(meta);
+
+    final policy = await repository.setDayOpened(false);
+
+    expect((policy.enabled, policy.mode, policy.dayOpened), (true, 'Route', false));
+    expect(await repository.current(), policy);
+    verifyNever(() => api.fetchRepDashboard());
+    verifyNever(() => meta.setDate(any(), any()));
+  });
+
+  test('setDayOpened before the first answer stores nothing', () async {
+    expect(await repository.setDayOpened(true), TrackingPolicyModel.unknown);
+    expect(stored, isEmpty);
+  });
 }

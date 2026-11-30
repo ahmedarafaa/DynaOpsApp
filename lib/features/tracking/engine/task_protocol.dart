@@ -16,6 +16,10 @@ abstract final class TaskCommand {
   static const sessionChanged = 'sessionChanged';
   static const syncNow = 'syncNow';
   static const refreshPolicy = 'refreshPolicy';
+
+  /// The stored policy snapshot changed locally (day started / ended):
+  /// re-read it, no API call.
+  static const policyChanged = 'policyChanged';
   static const permissionsChanged = 'permissionsChanged';
   static const publishStatus = 'publishStatus';
 

@@ -65,6 +65,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'خارج وقت ورديتك — يُستأنف التتبّع عند بدايتها';
 
   @override
+  String get trackingNotificationDayNotOpened => 'يبدأ التتبّع عند بدء يومك';
+
+  @override
   String get trackingNotificationPermission =>
       'مطلوب إذن الموقع — اضغط لفتح DynaOps';
 

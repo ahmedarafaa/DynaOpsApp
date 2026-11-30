@@ -258,6 +258,27 @@ void main() {
     expect((published.last.state, published.last.errorCode), (TrackingState.error, 'LOCATION_UNAVAILABLE'));
   });
 
+  test('Route mode: ending the day stops collecting, starting it resumes, no API call', () async {
+    when(() => policies.refreshIfStale(force: any(named: 'force')))
+        .thenAnswer((_) async => const TrackingPolicyModel(enabled: true, mode: 'Route', dayOpened: true));
+    final e = engine();
+    await e.start();
+    expect(streamsOpened, 1);
+    clearInteractions(policies);
+
+    when(() => policies.current())
+        .thenAnswer((_) async => const TrackingPolicyModel(enabled: true, mode: 'Route', dayOpened: false));
+    await e.handleCommand({TaskCommand.key: TaskCommand.policyChanged});
+    expect((published.last.state, published.last.reason), (TrackingState.stopped, 'dayNotOpened'));
+    verifyNever(() => port.stopService());
+
+    when(() => policies.current())
+        .thenAnswer((_) async => const TrackingPolicyModel(enabled: true, mode: 'Route', dayOpened: true));
+    await e.handleCommand({TaskCommand.key: TaskCommand.policyChanged});
+    expect(streamsOpened, 2);
+    verifyNever(() => policies.refreshIfStale(force: any(named: 'force')));
+  });
+
   test('flush stops collecting, uploads once and replies with the count', () async {
     final e = engine();
     await e.start();

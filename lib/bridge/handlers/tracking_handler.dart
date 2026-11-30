@@ -1,7 +1,9 @@
 /// `TrackingHandler`: `tracking.start | stop | status | latest |
-/// refreshPolicy` and the `tracking.statusChanged` / `tracking.location`
-/// events (§6.4, §8). `tracking.stop` is refused with `UNSUPPORTED` while a
-/// session exists — tracking stops only on sign-out (D8).
+/// refreshPolicy | setDayOpened` and the `tracking.statusChanged` /
+/// `tracking.location` events (§6.4, §8). `tracking.stop` is refused with
+/// `UNSUPPORTED` while a session exists — tracking stops only on sign-out
+/// (D8). `tracking.setDayOpened {opened}` is what Angular sends right after
+/// Start Day / End Day succeeds, so Route mode reacts at once.
 ///
 /// Why it exists: Angular reads tracking state, retries after a permission
 /// fix, and uses `tracking.latest` instead of the browser's
@@ -55,6 +57,10 @@ class TrackingHandler extends BridgeHandler {
       case 'tracking.refreshPolicy':
         final policy = await _policies.refresh();
         await _tracking.notify(TaskCommand.refreshPolicy);
+        return policy.toJson();
+      case 'tracking.setDayOpened':
+        final policy = await _policies.setDayOpened(request.payload.requireBool('opened'));
+        await _tracking.notify(TaskCommand.policyChanged);
         return policy.toJson();
       default:
         unknownAction(request);

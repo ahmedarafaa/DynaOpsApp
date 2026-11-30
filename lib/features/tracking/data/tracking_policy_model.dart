@@ -1,7 +1,7 @@
 /// `TrackingPolicyModel` / `ShiftWindowModel`: the rep's tracking settings as
 /// `GET RepDashboard` returns them (`trackingEnabled`, `trackingMode`,
 /// `shiftWindow { workingDays (0 = Sunday), availableHoursPerDay,
-/// dailyStartTime 'HH:mm' }`), plus the JSON used for the stored snapshot and
+/// dailyStartTime 'HH:mm' }`, `day.dayOpened`), plus the JSON used for the stored snapshot and
 /// `tracking.refreshPolicy`.
 ///
 /// Why it exists: the auto-start rule (D8, §8.1) needs the admin flag and the
@@ -69,6 +69,7 @@ class TrackingPolicyModel extends Equatable {
     required this.enabled,
     required this.mode,
     this.shiftWindow,
+    this.dayOpened,
   });
 
   /// What the server assumes for a rep with no settings row: tracked, Route mode.
@@ -89,10 +90,13 @@ class TrackingPolicyModel extends Equatable {
     final rawMode = json['mode'] ?? json['trackingMode'];
     final mode = rawMode is String && rawMode.isNotEmpty ? rawMode : 'Route';
     final window = json['shiftWindow'];
+    final day = json['day'];
+    final dayOpened = json['dayOpened'] ?? (day is Map<String, dynamic> ? day['dayOpened'] : null);
     return TrackingPolicyModel(
       enabled: enabled != false && trackedModes.contains(mode),
       mode: mode,
       shiftWindow: window is Map<String, dynamic> ? ShiftWindowModel.fromJson(window) : null,
+      dayOpened: dayOpened is bool ? dayOpened : null,
     );
   }
 
@@ -104,12 +108,18 @@ class TrackingPolicyModel extends Equatable {
   /// Null outside Shift mode, and in Shift mode with no work calendar.
   final ShiftWindowModel? shiftWindow;
 
+  /// `RepDashboard.day.dayOpened`: the rep started the day and has not ended
+  /// it. Null when the server did not say (older API, older snapshot) — Route
+  /// mode then collects as before.
+  final bool? dayOpened;
+
   Map<String, dynamic> toJson() => {
         'enabled': enabled,
         'mode': mode,
         'shiftWindow': shiftWindow?.toJson(),
+        'dayOpened': dayOpened,
       };
 
   @override
-  List<Object?> get props => [enabled, mode, shiftWindow];
+  List<Object?> get props => [enabled, mode, shiftWindow, dayOpened];
 }
