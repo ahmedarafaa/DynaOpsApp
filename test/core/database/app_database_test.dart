@@ -4,8 +4,12 @@
 /// Status: active — part of `flutter test`.
 library;
 
+import 'dart:io';
+
 import 'package:dynaopsapp/core/database/app_database.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../../helpers/test_database.dart';
 
@@ -19,5 +23,24 @@ void main() {
     expect(version, AppDatabase.schemaVersion);
     expect(tables, containsAll(['location_points', 'sync_meta', 'request_log']));
     await database.close();
+  });
+
+  // The tracking service closes its database when it stops (sign-out, user
+  // swap); the app's own connection to the same file must survive that.
+  test('closing one connection leaves another one to the same file usable', () async {
+    sqfliteFfiInit();
+    final dir = await Directory.systemTemp.createTemp('dynaops_db_test');
+    final path = p.join(dir.path, AppDatabase.fileName);
+    final app = await AppDatabase.open(path: path, factory: databaseFactoryFfiNoIsolate);
+    final service = await AppDatabase.open(path: path, factory: databaseFactoryFfiNoIsolate);
+
+    await service.db.insert('sync_meta', {'key': 'k', 'value': 'v'});
+    await service.close();
+
+    expect(await app.db.query('sync_meta'), [
+      {'key': 'k', 'value': 'v'},
+    ]);
+    await app.close();
+    await dir.delete(recursive: true);
   });
 }

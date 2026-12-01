@@ -73,7 +73,11 @@ class AppDatabase {
       dbPath,
       options: OpenDatabaseOptions(
         version: schemaVersion,
-        // Two isolates (UI + tracking service) open the same file.
+        // Two isolates (UI + tracking service) open the same file, and each
+        // needs a connection of its own: sqflite's default hands both the same
+        // native one, so the service closing its database on stop (sign-out,
+        // user swap) closed the app's too, and every later read failed.
+        singleInstance: false,
         onConfigure: (db) => db.rawQuery('PRAGMA journal_mode=WAL'),
         onCreate: (db, version) => _migrate(db, 0, version),
         onUpgrade: _migrate,
