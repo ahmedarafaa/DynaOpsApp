@@ -279,6 +279,32 @@ void main() {
     verifyNever(() => policies.refreshIfStale(force: any(named: 'force')));
   });
 
+  // The app (UI isolate) re-reads the policy on launch and stores it; a service
+  // that was already running must pick that up, not keep its own older copy.
+  test('a policy stored by the app since reaches a running service on the next tick', () async {
+    final e = engine();
+    await e.start();
+    expect(streamsOpened, 1);
+
+    when(() => policies.refreshIfStale(force: any(named: 'force')))
+        .thenAnswer((_) async => const TrackingPolicyModel(enabled: true, mode: 'Route', dayOpened: false));
+    await e.tick();
+
+    expect((published.last.state, published.last.reason), (TrackingState.stopped, 'dayNotOpened'));
+  });
+
+  test('re-opening the app (same user) makes a running service re-read the stored policy', () async {
+    final e = engine();
+    await e.start();
+
+    when(() => policies.refreshIfStale(force: any(named: 'force')))
+        .thenAnswer((_) async => const TrackingPolicyModel(enabled: true, mode: 'Route', dayOpened: false));
+    await e.handleCommand({TaskCommand.key: TaskCommand.sessionChanged});
+
+    expect(published.last.reason, 'dayNotOpened');
+    verifyNever(() => policies.refreshIfStale(force: true));
+  });
+
   test('flush stops collecting, uploads once and replies with the count', () async {
     final e = engine();
     await e.start();
