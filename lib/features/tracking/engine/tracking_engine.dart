@@ -169,7 +169,10 @@ class TrackingEngine {
       final heartbeat = _sampler.onHeartbeat(now);
       if (userId != null && heartbeat != null) await _record(heartbeat, userId);
     }
-    if (await _policies.isStale()) _policy = await _policies.refreshIfStale();
+    // Not stale → the stored snapshot, which the UI isolate may have refreshed
+    // since (app launch, mode changed by an admin, day started / ended): the
+    // copy held here must never outlive it.
+    _policy = await _policies.refreshIfStale();
     await evaluate();
     await _publishNumbers();
     _triggerSync();
@@ -182,9 +185,8 @@ class TrackingEngine {
       case TaskCommand.sessionChanged:
         final previousUser = _session.current?.userId;
         await _session.load();
-        if (_session.current?.userId != previousUser) {
-          _policy = await _policies.refreshIfStale(force: true);
-        }
+        // Same user: the UI isolate has just re-read the policy and stored it.
+        _policy = await _policies.refreshIfStale(force: _session.current?.userId != previousUser);
         await evaluate();
         _triggerSync();
       case TaskCommand.syncNow:
